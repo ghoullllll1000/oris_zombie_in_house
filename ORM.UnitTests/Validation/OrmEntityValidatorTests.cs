@@ -19,7 +19,14 @@ public class OrmEntityValidatorTests
 
         OrmEntityValidator.Validate(entity);
 
-        Assert.IsTrue(true);
+        try
+        {
+            OrmEntityValidator.Validate(entity);
+        }
+        catch (Exception ex)
+        {
+            Assert.Fail($"Ожидалось отсутствие исключения, но было выкинуто исключение: {ex.GetType().Name}: {ex.Message}");
+        }
     }
 
     [TestMethod]

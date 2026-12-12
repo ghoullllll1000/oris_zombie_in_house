@@ -391,6 +391,7 @@ namespace Server.Controllers
                 c.Name,
                 Type = "Персонаж",
                 EntityType = "character",
+                Category = "Здоровье: " + c.Health,
                 Features = c.Feature
             }));
 
@@ -401,6 +402,7 @@ namespace Server.Controllers
                 m.Name,
                 Type = "Монстр",
                 EntityType = "monster",
+                Category = m.Type,
                 Features = m.Behavior
             }));
 
@@ -411,6 +413,7 @@ namespace Server.Controllers
                 w.Name,
                 Type = "Оружие",
                 EntityType = "weapon",
+                Category = w.Category,
                 Features = w.Effect
             }));
 
@@ -421,34 +424,11 @@ namespace Server.Controllers
                 i.Name,
                 Type = "Предмет",
                 EntityType = "item",
+                Category = i.Usage,
                 Features = i.Effect
             }));
 
             return result;
         }
-
-
-        private static async Task<Dictionary<string, string>> ReadFormAsync(HttpListenerRequest request)
-        {
-            using var reader = new StreamReader(request.InputStream, request.ContentEncoding ?? Encoding.UTF8);
-            string body = await reader.ReadToEndAsync();
-            var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (string pair in body.Split('&', StringSplitOptions.RemoveEmptyEntries))
-            {
-                string[] parts = pair.Split('=', 2);
-                string key = HttpUtility.UrlDecode(parts[0]) ?? string.Empty;
-                string value = parts.Length > 1 ? (HttpUtility.UrlDecode(parts[1]) ?? string.Empty) : string.Empty;
-                dict[key] = value.Trim();
-            }
-
-            return dict;
-        }
-
-        private static string GetValue(Dictionary<string, string> form, string key)
-        {
-            return form.TryGetValue(key, out string? val) ? val : string.Empty;
-        }
-
     }
 }

@@ -23,6 +23,7 @@
     function createCard(item) {
         const article = document.createElement('article');
         article.className = 'character-card';
+        article.style.cursor = 'pointer';
 
         const avatar = document.createElement('div');
         avatar.className = 'character-avatar';
@@ -39,7 +40,12 @@
         title.textContent = item.name;
 
         const desc = document.createElement('p');
-        desc.textContent = item.description;
+
+        if (item.entityType === 'character') {
+            desc.textContent = 'Здоровье: ' + item.health;
+        } else {
+            desc.textContent = item.type;
+        }
 
         info.appendChild(title);
         info.appendChild(desc);
@@ -47,7 +53,45 @@
         article.appendChild(avatar);
         article.appendChild(info);
 
+        article.addEventListener('click', function () {
+            openCharacterModal(item);
+        });
+
         return article;
+    }
+
+    function openCharacterModal(item) {
+        const modal = document.getElementById('character-modal');
+        const body = document.getElementById('modal-body');
+
+        body.innerHTML = '';
+
+        const title = document.createElement('h2');
+        title.textContent = item.name;
+        body.appendChild(title);
+
+        const image = document.createElement('img');
+        image.src = item.image;
+        image.alt = item.name;
+        image.className = 'modal-image';
+        body.appendChild(image);
+
+        function addDetail(label, value) {
+            const paragraph = document.createElement('p');
+            paragraph.textContent = label + ': ' + value;
+            paragraph.style.marginBottom = '0';
+            body.appendChild(paragraph);
+        }
+
+        if (item.entityType === 'character') {
+            addDetail('Здоровье', item.health);
+            addDetail('Особая способность', item.feature);
+        } else {
+            addDetail('Тип', item.type);
+            addDetail('Поведение', item.behavior);
+        }
+
+        modal.classList.add('active');
     }
 
     function renderGrid(grid, items) {
@@ -101,9 +145,96 @@
         loadCharacters(form, grid).catch(function (error) {
             console.error(error);
         });
+
+        const modal = document.getElementById('character-modal');
+        const closeButton = document.getElementById('modal-close');
+
+        closeButton.addEventListener('click', function () {
+            modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                modal.classList.remove('active');
+            }
+        });
+    }
+
+    function bindItems() {
+        const grid = document.getElementById('items-grid');
+        const modal = document.getElementById('item-modal');
+        const closeButton = document.getElementById('item-modal-close');
+        const body = document.getElementById('item-modal-body');
+
+        if (!grid || !modal || !closeButton || !body) return;
+
+        const cards = grid.querySelectorAll('.item-card');
+
+        cards.forEach(function (card) {
+            card.style.cursor = 'pointer';
+
+            card.addEventListener('click', function () {
+                const name = card.querySelector('h3').textContent;
+                const image = card.querySelector('img').src;
+                const category = card.querySelector('.character-info p').textContent;
+                const effect = card.querySelector('.item-effect').textContent;
+                const itemType = card.dataset.itemType;
+
+                body.innerHTML = '';
+
+                const title = document.createElement('h2');
+                title.textContent = name;
+                body.appendChild(title);
+
+                const picture = document.createElement('img');
+                picture.src = image;
+                picture.alt = name;
+                picture.className = 'modal-image';
+                body.appendChild(picture);
+
+                function addDetail(label, value) {
+                    const paragraph = document.createElement('p');
+                    paragraph.textContent = label + ': ' + value;
+                    body.appendChild(paragraph);
+                }
+
+                if (itemType === 'weapon') {
+                    addDetail('Категория', category);
+                } else {
+                    addDetail('Назначение', category);
+                }
+
+                addDetail('Эффект', effect);
+
+                modal.classList.add('active');
+            });
+        });
+
+        closeButton.addEventListener('click', function () {
+            modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                modal.classList.remove('active');
+            }
+        });
     }
 
     restoreCharactersFilters();
     restoreItemsFilters();
     bindCharacters();
+    bindItems();
 })();

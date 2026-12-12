@@ -68,16 +68,20 @@ namespace Server.Controllers
             {
                 ["id"] = c.Id,
                 ["name"] = c.Name,
-                ["description"] = c.Feature,
-                ["image"] = ResolveCharacterImage(c.Name)
+                ["health"] = c.Health,
+                ["feature"] = c.Feature,
+                ["image"] = ResolveCharacterImage(c.Name),
+                ["entityType"] = "character"
             }).ToList();
 
             var monsterItems = monsters.Select(m => new Dictionary<string, object?>
             {
                 ["id"] = m.Id,
                 ["name"] = m.Name,
-                ["description"] = m.Behavior,
-                ["image"] = ResolveMonsterImage(m.Name)
+                ["type"] = m.Type,
+                ["behavior"] = m.Behavior,
+                ["image"] = ResolveMonsterImage(m.Name),
+                ["entityType"] = "monster"
             }).ToList();
 
             return Json(new Dictionary<string, object?>

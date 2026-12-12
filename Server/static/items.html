@@ -39,31 +39,35 @@
     <main class="page-container">
         <h1 class="admin-title">ПРЕДМЕТЫ</h1>
         <div class="page-content">
-            <section class="characters-grid">
+            <section class="characters-grid" id="items-grid">
                 $if IsEmpty
                 <p>Ничего не найдено</p>
                 $endif
-                
+
                 $foreach weapon in Weapons
-                <article class="character-card">
+                <article class="character-card item-card" data-item-type="weapon">
                     <div class="character-avatar">
-                        <img src="${Image}" alt="${Name}">
+                        <img src="${weapon.Image}" alt="${weapon.Name}">
                     </div>
+
                     <div class="character-info">
-                        <h3>${Name}</h3>
-                        <p>${Effect}</p>
+                        <h3>${weapon.Name}</h3>
+                        <p>${weapon.Category}</p>
+                        <span class="item-effect" hidden>${weapon.Effect}</span>
                     </div>
                 </article>
                 $endfor
 
                 $foreach item in Items
-                <article class="character-card">
+                <article class="character-card item-card" data-item-type="item">
                     <div class="character-avatar">
-                        <img src="${Image}" alt="${Name}">
+                        <img src="${item.Image}" alt="${item.Name}">
                     </div>
+
                     <div class="character-info">
-                        <h3>${Name}</h3>
-                        <p>${Effect}</p>
+                        <h3>${item.Name}</h3>
+                        <p>${item.Usage}</p>
+                        <span class="item-effect" hidden>${item.Effect}</span>
                     </div>
                 </article>
                 $endfor
@@ -96,6 +100,12 @@
                     </button>
                 </form>
             </aside>
+        </div>
+        <div class="character-modal" id="item-modal">
+            <div class="character-modal-content">
+                <button class="modal-close" id="item-modal-close" type="button">&times;</button>
+                <div id="item-modal-body"></div>
+            </div>
         </div>
     </main>
 

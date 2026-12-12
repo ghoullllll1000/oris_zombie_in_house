@@ -134,8 +134,7 @@ namespace ORM
         {
             string safeTableName = EscapeIdentifier(tableName);
 
-            string sql =
-                $"DELETE FROM {safeTableName} WHERE \"id\" = @id";
+            string sql = $"DELETE FROM {safeTableName} WHERE \"id\" = @id";
 
             await using var connection = new NpgsqlConnection(_connectionString);
             await connection.OpenAsync(cancellationToken);
@@ -146,8 +145,7 @@ namespace ORM
             return await command.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        private static Dictionary<string, int> GetColumns(
-            NpgsqlDataReader reader)
+        private static Dictionary<string, int> GetColumns(NpgsqlDataReader reader)
         {
             var columns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
@@ -177,8 +175,7 @@ namespace ORM
 
                 if (value == null)
                 {
-                    if (!property.PropertyType.IsValueType ||
-                        Nullable.GetUnderlyingType(property.PropertyType) != null)
+                    if (!property.PropertyType.IsValueType || Nullable.GetUnderlyingType(property.PropertyType) != null)
                     {
                         property.SetValue(entity, null);
                     }
@@ -207,10 +204,7 @@ namespace ORM
             if (targetType == typeof(Guid))
                 return Guid.Parse(value.ToString()!);
 
-            return Convert.ChangeType(
-                value,
-                targetType,
-                CultureInfo.InvariantCulture);
+            return Convert.ChangeType(value, targetType, CultureInfo.InvariantCulture);
         }
 
         private static void AddParameters<T>(
@@ -242,8 +236,7 @@ namespace ORM
                 metadata.TableName,
                 StringComparison.OrdinalIgnoreCase))
             {
-                throw new ArgumentException(
-                    $"Таблица {tableName} не соответствует модели {metadata.TableName}.");
+                throw new ArgumentException($"Таблица {tableName} не соответствует модели {metadata.TableName}.");
             }
 
         }
@@ -252,16 +245,11 @@ namespace ORM
             string columnName,
             EntityMetadata metadata)
         {
-            bool exists = metadata.Properties.Any(p =>
-                string.Equals(
-                    metadata.GetColumnName(p),
-                    columnName,
-                    StringComparison.OrdinalIgnoreCase));
+            bool exists = metadata.Properties.Any(p => string.Equals(metadata.GetColumnName(p), columnName, StringComparison.OrdinalIgnoreCase));
 
             if (!exists)
             {
-                throw new ArgumentException(
-                    $"Столбец {columnName} не найден в модели {metadata.TableName}.");
+                throw new ArgumentException($"Столбец {columnName} не найден в модели {metadata.TableName}.");
             }
         }
 
@@ -288,8 +276,7 @@ namespace ORM
             await using var command = new NpgsqlCommand(sql, connection);
             command.Parameters.AddWithValue("id", parentId);
 
-            await using var reader =
-                await command.ExecuteReaderAsync(cancellationToken);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
             var columns = GetColumns(reader);
 
@@ -322,8 +309,7 @@ namespace ORM
             await using var command = new NpgsqlCommand(sql, connection);
             command.Parameters.AddWithValue("id", parentId);
 
-            await using var reader =
-                await command.ExecuteReaderAsync(cancellationToken);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
             if (!await reader.ReadAsync(cancellationToken))
                 return null;
@@ -345,8 +331,7 @@ namespace ORM
             EntityMetadata metadata = new(typeof(T));
             ValidateTableName(tableName, metadata);
 
-            string primaryKey =
-                EscapeIdentifier(metadata.GetColumnName(metadata.PrimaryKey));
+            string primaryKey = EscapeIdentifier(metadata.GetColumnName(metadata.PrimaryKey));
 
             string sql =
                 $"SELECT related.* FROM {EscapeIdentifier(metadata.TableName)} related " +
@@ -362,8 +347,7 @@ namespace ORM
             await using var command = new NpgsqlCommand(sql, connection);
             command.Parameters.AddWithValue("id", parentId);
 
-            await using var reader =
-                await command.ExecuteReaderAsync(cancellationToken);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
             var columns = GetColumns(reader);
 
